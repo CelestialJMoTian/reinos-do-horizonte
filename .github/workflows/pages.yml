@@ -1,0 +1,31 @@
+name: Publish Reinos do Horizonte
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reconstruct original game
+        run: |
+          cat game.zip.part-* > /tmp/game.zip
+          echo '2128e608986e3b8caa271429fcaecb8e0a493c38a76af11d6fd5cac59a98616d  /tmp/game.zip' | sha256sum -c -
+          mkdir site
+          unzip -q /tmp/game.zip -d site
+          test -f site/index.html
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4
